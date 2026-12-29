@@ -9,6 +9,7 @@ import org.fossify.commons.extensions.showErrorToast
 import org.fossify.notes.fragments.NoteFragment
 import org.fossify.notes.fragments.TasksFragment
 import org.fossify.notes.fragments.TextFragment
+import org.fossify.notes.fragments.TrackerFragment
 import org.fossify.notes.helpers.NOTE_ID
 import org.fossify.notes.models.Note
 import org.fossify.notes.models.NoteType
@@ -30,7 +31,11 @@ class NotesPagerAdapter(fm: FragmentManager, val notes: List<Note>, val activity
             return fragments[position]!!
         }
 
-        val fragment = if (note.type == NoteType.TYPE_TEXT) TextFragment() else TasksFragment()
+        val fragment = when (note.type) {
+            NoteType.TYPE_TEXT -> TextFragment()
+            NoteType.TYPE_TRACKER -> TrackerFragment()
+            else -> TasksFragment()
+        }
         fragment.arguments = bundle
         fragments[position] = fragment
         return fragment
@@ -68,6 +73,10 @@ class NotesPagerAdapter(fm: FragmentManager, val notes: List<Note>, val activity
     fun getNoteChecklistRawItems(position: Int) = (fragments[position] as? TasksFragment)?.tasks
 
     fun getNoteChecklistItems(position: Int) = (fragments[position] as? TasksFragment)?.getTasks()
+
+    fun getTrackerItemsJson(position: Int) = (fragments[position] as? TrackerFragment)?.getItemsJson()
+
+    fun getTrackerItems(position: Int) = (fragments[position] as? TrackerFragment)?.items
 
     fun undo(position: Int) = (fragments[position] as? TextFragment)?.undo()
 

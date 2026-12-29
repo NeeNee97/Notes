@@ -67,7 +67,8 @@ class WidgetAdapter(val context: Context, val intent: Intent) : RemoteViewsServi
             }
         } else {
             remoteView = RemoteViews(context.packageName, R.layout.widget_text_layout).apply {
-                val noteText = note!!.getNoteStoredValue(context) ?: ""
+                val storedText = note!!.getNoteStoredValue(context) ?: ""
+                val noteText = if (note!!.type == NoteType.TYPE_TRACKER) org.fossify.notes.models.trackerPlainText(storedText) else storedText
                 for (id in textIds) {
                     setText(id, noteText)
                     setTextColor(id, widgetTextColor)

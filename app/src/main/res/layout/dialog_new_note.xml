@@ -56,5 +56,13 @@
             android:paddingBottom="@dimen/normal_margin"
             android:text="@string/checklist" />
 
+        <org.fossify.commons.views.MyCompatRadioButton
+            android:id="@+id/type_tracker"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/normal_margin"
+            android:paddingBottom="@dimen/normal_margin"
+            android:text="@string/tracker" />
+
     </RadioGroup>
 </LinearLayout>

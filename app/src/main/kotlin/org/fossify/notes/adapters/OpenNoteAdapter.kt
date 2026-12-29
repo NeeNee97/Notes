@@ -20,6 +20,7 @@ import org.fossify.notes.databinding.OpenNoteItemBinding
 import org.fossify.notes.extensions.config
 import org.fossify.notes.models.Note
 import org.fossify.notes.models.NoteType
+import org.fossify.notes.models.trackerPlainText
 import org.fossify.notes.models.Task
 
 class OpenNoteAdapter(
@@ -114,6 +115,7 @@ class OpenNoteAdapter(
     private fun Note.getFormattedValue(context: Context): CharSequence? {
         return when (type) {
             NoteType.TYPE_TEXT -> getNoteStoredValue(context)
+            NoteType.TYPE_TRACKER -> trackerPlainText(getNoteStoredValue(context))
             NoteType.TYPE_CHECKLIST -> {
                 val taskType = object : TypeToken<List<Task>>() {}.type
                 var items = Gson().fromJson<List<Task>>(getNoteStoredValue(context), taskType) ?: listOf()

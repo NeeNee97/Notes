@@ -265,7 +265,7 @@ class MainActivity : SimpleActivity() {
 
             findItem(R.id.rename_note).isVisible = multipleNotesExist
             findItem(R.id.open_note).isVisible = multipleNotesExist
-            findItem(R.id.open_search).isVisible = !isCurrentItemChecklist
+            findItem(R.id.open_search).isVisible = ::mCurrentNote.isInitialized && mCurrentNote.type == NoteType.TYPE_TEXT
             findItem(R.id.remove_done_items).isVisible = isCurrentItemChecklist
             findItem(R.id.uncheck_all_items).isVisible = isCurrentItemChecklist
             findItem(R.id.sort_checklist).isVisible = isCurrentItemChecklist
@@ -586,7 +586,7 @@ class MainActivity : SimpleActivity() {
                 }
             }
 
-            if (!config.showKeyboard || mCurrentNote.type == NoteType.TYPE_CHECKLIST) {
+            if (!config.showKeyboard || mCurrentNote.type != NoteType.TYPE_TEXT) {
                 hideKeyboard()
             }
             refreshMenuItems()
@@ -1117,6 +1117,8 @@ class MainActivity : SimpleActivity() {
         ExportFileDialog(this, mCurrentNote) {
             val textToExport = if (mCurrentNote.type == NoteType.TYPE_TEXT) {
                 getCurrentNoteText()
+            } else if (mCurrentNote.type == NoteType.TYPE_TRACKER) {
+                getCurrentNoteValue()
             } else {
                 mCurrentNote.value
             }
@@ -1314,16 +1316,18 @@ class MainActivity : SimpleActivity() {
     }
 
     private fun getCurrentNoteValue(): String {
-        return if (mCurrentNote.type == NoteType.TYPE_TEXT) {
-            getCurrentNoteText() ?: ""
-        } else {
-            getPagerAdapter().getNoteChecklistItems(binding.viewPager.currentItem) ?: ""
+        return when (mCurrentNote.type) {
+            NoteType.TYPE_TEXT -> getCurrentNoteText() ?: ""
+            NoteType.TYPE_TRACKER -> getPagerAdapter().getTrackerItemsJson(binding.viewPager.currentItem) ?: mCurrentNote.value
+            else -> getPagerAdapter().getNoteChecklistItems(binding.viewPager.currentItem) ?: ""
         }
     }
 
     private fun getPrintableText(): String {
         return if (mCurrentNote.type == NoteType.TYPE_TEXT) {
             getCurrentNoteText() ?: ""
+        } else if (mCurrentNote.type == NoteType.TYPE_TRACKER) {
+            getPagerAdapter().getTrackerItems(binding.viewPager.currentItem)?.joinToString("\n\n") { it.toPlainText() } ?: ""
         } else {
             var printableText = ""
             getPagerAdapter().getNoteChecklistRawItems(binding.viewPager.currentItem)?.forEach {
@@ -1342,6 +1346,8 @@ class MainActivity : SimpleActivity() {
         if (mCurrentNote.type == NoteType.TYPE_CHECKLIST) {
             mCurrentNote.value = getPagerAdapter()
                 .getNoteChecklistItems(binding.viewPager.currentItem) ?: ""
+        } else if (mCurrentNote.type == NoteType.TYPE_TRACKER) {
+            getPagerAdapter().getTrackerItemsJson(binding.viewPager.currentItem)?.let { mCurrentNote.value = it }
         }
     }
 
@@ -1457,6 +1463,8 @@ class MainActivity : SimpleActivity() {
     private fun shareText() {
         val text = if (mCurrentNote.type == NoteType.TYPE_TEXT) {
             getCurrentNoteText()
+        } else if (mCurrentNote.type == NoteType.TYPE_TRACKER) {
+            getPrintableText().replace("\n\n", "\n")
         } else {
             mCurrentNote.value.checklistToPlainText(config.moveDoneChecklistItems) ?: mCurrentNote.value
         }
