@@ -75,6 +75,9 @@
     <string name="tracker_extra">Extra (shown in brackets)</string>
     <string name="tracker_invalid_number">Current and total must be numbers (decimals allowed)</string>
     <string name="tracker_add_one">Add 1 to the current number</string>
+    <string name="tracker_undo">Undo</string>
+    <string name="tracker_updated">Updated</string>
+    <string name="tracker_edit_value">Edit value</string>
     <string name="checklists">Checklists</string>
     <string name="add_new_checklist_item">Add a new checklist item</string>
     <string name="add_new_checklist_items">Add new checklist items</string>

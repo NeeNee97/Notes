@@ -17,6 +17,8 @@ import org.fossify.notes.models.TrackerItem
 import org.fossify.notes.models.formatTrackerNumber
 import java.util.Collections
 
+enum class TrackerColumn { CURRENT, TOTAL, EXTRA }
+
 /**
  * Rows of a Tracker note. Tapping the name edits the row; tapping a number (current, total, or a numeric extra)
  * adds 1 to it; the + button adds 1 to the current number; the handle on the right reorders rows.
@@ -24,7 +26,8 @@ import java.util.Collections
 class TrackerAdapter(
     private val onEdit: (TrackerItem) -> Unit,
     private val onChange: (old: TrackerItem, new: TrackerItem) -> Unit,
-    private val onReordered: (List<TrackerItem>) -> Unit
+    private val onReordered: (List<TrackerItem>) -> Unit,
+    private val onLongPress: (TrackerItem, TrackerColumn) -> Unit
 ) : RecyclerView.Adapter<TrackerAdapter.ViewHolder>() {
 
     private var items = mutableListOf<TrackerItem>()
@@ -95,11 +98,13 @@ class TrackerAdapter(
 
                 trackerCurrent.text = formatTrackerNumber(item.current)
                 trackerCurrent.setOnClickListener { onChange(item, item.withCurrentPlusOne()) }
+                trackerCurrent.setOnLongClickListener { onLongPress(item, TrackerColumn.CURRENT); true }
 
                 trackerSlash.beVisibleIf(item.total != null)
                 trackerTotal.beVisibleIf(item.total != null)
                 trackerTotal.text = item.total?.let { formatTrackerNumber(it) } ?: ""
                 trackerTotal.setOnClickListener { onChange(item, item.withTotalPlusOne()) }
+                trackerTotal.setOnLongClickListener { onLongPress(item, TrackerColumn.TOTAL); true }
 
                 val hasExtra = item.extra.isNotBlank()
                 trackerExtra.visibility = if (hasExtra) View.VISIBLE else View.INVISIBLE
@@ -109,6 +114,8 @@ class TrackerAdapter(
                         onChange(item, item.withExtraPlusOne())
                     }
                 }
+
+                trackerExtra.setOnLongClickListener { onLongPress(item, TrackerColumn.EXTRA); true }
 
                 trackerAddOne.applyColorFilter(textColor)
                 trackerAddOne.setOnClickListener { onChange(item, item.withCurrentPlusOne()) }

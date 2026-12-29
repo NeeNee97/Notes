@@ -10,7 +10,13 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import org.fossify.commons.extensions.*
 import org.fossify.commons.helpers.ensureBackgroundThread
+import com.google.android.material.snackbar.Snackbar
+import org.fossify.notes.R
 import org.fossify.notes.adapters.TrackerAdapter
+import org.fossify.notes.adapters.TrackerColumn
+import org.fossify.notes.dialogs.EditTrackerValueDialog
+import org.fossify.notes.models.formatTrackerNumber
+import org.fossify.notes.models.parseTrackerNumber
 import org.fossify.notes.databinding.FragmentTrackerBinding
 import org.fossify.notes.dialogs.EditTrackerItemDialog
 import org.fossify.notes.extensions.updateWidgets
@@ -24,7 +30,7 @@ class TrackerFragment : NoteFragment() {
 
     private var noteId = 0L
     private lateinit var binding: FragmentTrackerBinding
-    private val adapter = TrackerAdapter(onEdit = ::editItem, onChange = ::replaceItem, onReordered = ::itemsReordered)
+    private val adapter = TrackerAdapter(onEdit = ::editItem, onChange = ::replaceItem, onReordered = ::itemsReordered, onLongPress = ::editSingleValue)
 
     var items = mutableListOf<TrackerItem>()
 
@@ -133,13 +139,17 @@ class TrackerFragment : NoteFragment() {
 
     private fun editItem(item: TrackerItem) {
         EditTrackerItemDialog(requireActivity(), item, onDelete = {
+            val before = snapshot()
             items.removeAll { it.id == item.id }
             saveAndUpdate()
+            offerUndo(before)
         }) { name, current, total, extra ->
             val index = items.indexOfFirst { it.id == item.id }
             if (index != -1) {
+                val before = snapshot()
                 items[index] = item.copy(name = name, current = current, total = total, extra = extra)
                 saveAndUpdate()
+                offerUndo(before)
             }
         }
     }
@@ -147,15 +157,19 @@ class TrackerFragment : NoteFragment() {
     private fun replaceItem(old: TrackerItem, new: TrackerItem) {
         val index = items.indexOfFirst { it.id == old.id }
         if (index != -1 && items[index] != new) {
+            val before = snapshot()
             items[index] = new
             saveAndUpdate()
+            offerUndo(before)
         }
     }
 
     private fun itemsReordered(newOrder: List<TrackerItem>) {
         if (newOrder.map { it.id } != items.map { it.id }) {
+            val before = snapshot()
             items = newOrder.toMutableList()
             saveNote()
+            offerUndo(before)
         }
     }
 
@@ -163,6 +177,42 @@ class TrackerFragment : NoteFragment() {
         saveNote()
         updateList()
     }
+
+    /** Remember the list as it was, so the "Undo" button of the snackbar can put it back. */
+    private fun snapshot() = items.toList()
+
+    private fun offerUndo(before: List<TrackerItem>) {
+        if (!isAdded || view == null) {
+            return
+        }
+
+        Snackbar.make(binding.root, R.string.tracker_updated, Snackbar.LENGTH_LONG)
+            .setAnchorView(binding.trackerFab)
+            .setAction(R.string.tracker_undo) {
+                items = before.toMutableList()
+                saveAndUpdate()
+            }
+            .show()
+    }
+
+    private fun editSingleValue(item: TrackerItem, column: TrackerColumn) {
+        val (label, initial, numeric, allowEmpty) = when (column) {
+            TrackerColumn.CURRENT -> SingleEdit(getString(R.string.tracker_current), formatTrackerNumber(item.current), true, false)
+            TrackerColumn.TOTAL -> SingleEdit(getString(R.string.tracker_total), item.total?.let { formatTrackerNumber(it) } ?: "", true, true)
+            TrackerColumn.EXTRA -> SingleEdit(getString(R.string.tracker_extra), item.extra, false, true)
+        }
+
+        EditTrackerValueDialog(requireActivity(), label, initial, numeric, allowEmpty) { text ->
+            val updated = when (column) {
+                TrackerColumn.CURRENT -> item.copy(current = text.parseTrackerNumber() ?: item.current)
+                TrackerColumn.TOTAL -> item.copy(total = text.parseTrackerNumber())
+                TrackerColumn.EXTRA -> item.copy(extra = text)
+            }
+            replaceItem(item, updated)
+        }
+    }
+
+    private data class SingleEdit(val label: String, val initial: String, val numeric: Boolean, val allowEmpty: Boolean)
 
     private fun saveNote() {
         val currentNote = note ?: return

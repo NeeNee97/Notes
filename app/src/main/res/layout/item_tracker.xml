@@ -60,11 +60,11 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="?attr/selectableItemBackground"
-        android:gravity="center_vertical"
-        android:minWidth="64dp"
+        android:gravity="end|center_vertical"
+        android:minWidth="52dp"
         android:minHeight="@dimen/checklist_height"
-        android:paddingStart="@dimen/normal_margin"
-        android:paddingEnd="@dimen/normal_margin"
+        android:paddingStart="0dp"
+        android:paddingEnd="0dp"
         android:textSize="@dimen/bigger_text_size"
         tools:text="(126)" />
 

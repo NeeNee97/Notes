@@ -36,8 +36,8 @@ data class TrackerItem(
     }
 }
 
-/** +1 without floating-point dust (4.1 + 1 is 5.1, not 5.0999999). */
-fun addOneTo(value: Double): Double = BigDecimal.valueOf(value).add(BigDecimal.ONE).toDouble()
+/** A tap adds 1 and drops the decimals: 45 -> 46, 45.5 -> 46. */
+fun addOneTo(value: Double): Double = kotlin.math.floor(value) + 1
 
 fun formatTrackerNumber(value: Double): String {
     if (value.isNaN() || value.isInfinite()) {
