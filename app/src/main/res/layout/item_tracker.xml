@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/tracker_holder"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="@dimen/checklist_height"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/normal_margin"
+    android:paddingEnd="@dimen/small_margin">
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/tracker_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:paddingVertical="@dimen/small_margin"
+        android:textSize="@dimen/bigger_text_size"
+        tools:text="Ongoing Series" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/tracker_progress"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/normal_margin"
+        android:textSize="@dimen/bigger_text_size"
+        tools:text="4/5 (126)" />
+
+    <ImageView
+        android:id="@+id/tracker_add_one"
+        android:layout_width="@dimen/checklist_image_size"
+        android:layout_height="@dimen/checklist_image_size"
+        android:contentDescription="@string/tracker_add_one"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:padding="@dimen/normal_margin"
+        android:src="@drawable/ic_plus_vector" />
+
+</LinearLayout>

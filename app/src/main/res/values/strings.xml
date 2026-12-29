@@ -66,6 +66,15 @@
 
     <!-- Checklists -->
     <string name="checklist">Checklist</string>
+    <string name="tracker">Tracker</string>
+    <string name="tracker_is_empty">The tracker is empty</string>
+    <string name="add_tracker_item">Add a new item</string>
+    <string name="tracker_name">Name</string>
+    <string name="tracker_current">Current</string>
+    <string name="tracker_total">Total</string>
+    <string name="tracker_extra">Extra (shown in brackets)</string>
+    <string name="tracker_invalid_number">Current and total must be numbers (decimals allowed)</string>
+    <string name="tracker_add_one">Add 1 to the current number</string>
     <string name="checklists">Checklists</string>
     <string name="add_new_checklist_item">Add a new checklist item</string>
     <string name="add_new_checklist_items">Add new checklist items</string>

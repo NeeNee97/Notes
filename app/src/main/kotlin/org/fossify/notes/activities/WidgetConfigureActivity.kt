@@ -183,7 +183,8 @@ class WidgetConfigureActivity : SimpleActivity() {
             binding.textNoteView.beGone()
             binding.checklistNoteView.beVisible()
         } else {
-            val sampleValue = if (note.value.isEmpty() || mIsCustomizingColors) getString(R.string.widget_config) else note.value
+            val noteText = if (note.type == NoteType.TYPE_TRACKER) org.fossify.notes.models.trackerPlainText(note.value) else note.value
+            val sampleValue = if (note.value.isEmpty() || mIsCustomizingColors) getString(R.string.widget_config) else noteText
             binding.textNoteView.text = sampleValue
             binding.textNoteView.typeface = if (config.monospacedFont) Typeface.MONOSPACE else Typeface.DEFAULT
             binding.textNoteView.beVisible()
