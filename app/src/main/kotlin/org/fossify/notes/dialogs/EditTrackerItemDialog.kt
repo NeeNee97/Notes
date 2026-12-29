@@ -17,13 +17,13 @@ class EditTrackerItemDialog(
     val activity: Activity,
     val item: TrackerItem?,
     onDelete: (() -> Unit)? = null,
-    callback: (name: String, current: Double, total: Double?, extra: String) -> Unit
+    callback: (name: String, current: Double?, total: Double?, extra: String) -> Unit
 ) {
     init {
         val binding = DialogTrackerItemBinding.inflate(activity.layoutInflater).apply {
             if (item != null) {
                 trackerItemName.setText(item.name)
-                trackerItemCurrent.setText(formatTrackerNumber(item.current))
+                trackerItemCurrent.setText(item.current?.let { formatTrackerNumber(it) } ?: "")
                 trackerItemTotal.setText(item.total?.let { formatTrackerNumber(it) } ?: "")
                 trackerItemExtra.setText(item.extra)
             }
@@ -43,11 +43,11 @@ class EditTrackerItemDialog(
                     val name = binding.trackerItemName.value
                     val currentText = binding.trackerItemCurrent.value
                     val totalText = binding.trackerItemTotal.value
-                    val current = if (currentText.isBlank()) 0.0 else currentText.parseTrackerNumber()
+                    val current = currentText.parseTrackerNumber()
                     val total = totalText.parseTrackerNumber()
                     when {
                         name.isEmpty() -> activity.toast(org.fossify.commons.R.string.empty_name)
-                        current == null || (totalText.isNotBlank() && total == null) -> activity.toast(R.string.tracker_invalid_number)
+                        (currentText.isNotBlank() && current == null) || (totalText.isNotBlank() && total == null) -> activity.toast(R.string.tracker_invalid_number)
                         else -> {
                             callback(name, current, total, binding.trackerItemExtra.value.trim())
                             alertDialog.dismiss()

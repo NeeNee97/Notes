@@ -197,14 +197,14 @@ class TrackerFragment : NoteFragment() {
 
     private fun editSingleValue(item: TrackerItem, column: TrackerColumn) {
         val (label, initial, numeric, allowEmpty) = when (column) {
-            TrackerColumn.CURRENT -> SingleEdit(getString(R.string.tracker_current), formatTrackerNumber(item.current), true, false)
+            TrackerColumn.CURRENT -> SingleEdit(getString(R.string.tracker_current), item.current?.let { formatTrackerNumber(it) } ?: "", true, true)
             TrackerColumn.TOTAL -> SingleEdit(getString(R.string.tracker_total), item.total?.let { formatTrackerNumber(it) } ?: "", true, true)
             TrackerColumn.EXTRA -> SingleEdit(getString(R.string.tracker_extra), item.extra, false, true)
         }
 
         EditTrackerValueDialog(requireActivity(), label, initial, numeric, allowEmpty) { text ->
             val updated = when (column) {
-                TrackerColumn.CURRENT -> item.copy(current = text.parseTrackerNumber() ?: item.current)
+                TrackerColumn.CURRENT -> item.copy(current = text.parseTrackerNumber())
                 TrackerColumn.TOTAL -> item.copy(total = text.parseTrackerNumber())
                 TrackerColumn.EXTRA -> item.copy(extra = text)
             }

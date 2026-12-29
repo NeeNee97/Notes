@@ -12,6 +12,7 @@ import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.notes.databinding.ItemTrackerBinding
+import org.fossify.notes.extensions.config
 import org.fossify.notes.extensions.getPercentageFontSize
 import org.fossify.notes.models.TrackerItem
 import org.fossify.notes.models.formatTrackerNumber
@@ -96,13 +97,16 @@ class TrackerAdapter(
                 trackerName.text = item.name
                 trackerName.setOnClickListener { onEdit(item) }
 
-                trackerCurrent.text = formatTrackerNumber(item.current)
+                trackerCurrent.text = item.current?.let { formatTrackerNumber(it) } ?: ""
                 trackerCurrent.setOnClickListener { onChange(item, item.withCurrentPlusOne()) }
                 trackerCurrent.setOnLongClickListener { onLongPress(item, TrackerColumn.CURRENT); true }
 
                 trackerSlash.beVisibleIf(item.total != null)
                 trackerTotal.beVisibleIf(item.total != null)
                 trackerTotal.text = item.total?.let { formatTrackerNumber(it) } ?: ""
+                // 0 = Total touches the Extra column, 1 = the original gap, more = wider (set in Settings)
+                val gap = (context.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.normal_margin) * context.config.trackerExtraSpacing).toInt()
+                trackerTotal.setPaddingRelative(trackerTotal.paddingStart, trackerTotal.paddingTop, gap, trackerTotal.paddingBottom)
                 trackerTotal.setOnClickListener { onChange(item, item.withTotalPlusOne()) }
                 trackerTotal.setOnLongClickListener { onLongPress(item, TrackerColumn.TOTAL); true }
 

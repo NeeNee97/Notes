@@ -23,6 +23,10 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(CLICKABLE_LINKS, false)
         set(clickableLinks) = prefs.edit().putBoolean(CLICKABLE_LINKS, clickableLinks).apply()
 
+    var trackerExtraSpacing: Float
+        get() = prefs.getFloat(TRACKER_EXTRA_SPACING, 1f)
+        set(value) = prefs.edit().putFloat(TRACKER_EXTRA_SPACING, value).apply()
+
     var monospacedFont: Boolean
         get() = prefs.getBoolean(MONOSPACED_FONT, false)
         set(monospacedFont) = prefs.edit().putBoolean(MONOSPACED_FONT, monospacedFont).apply()

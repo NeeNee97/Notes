@@ -5,25 +5,29 @@ import java.math.BigDecimal
 
 /**
  * One row of a "Tracker" note: a name, how far you are, the total, and an optional bracketed extra.
- * Numbers may have decimals. [total] may be empty (then only the current number is shown).
+ * Numbers may have decimals. [current] and [total] may be empty (a partial entry, e.g. a series with no numbers yet).
  */
 @Serializable
 data class TrackerItem(
     val id: Int,
     val name: String,
-    val current: Double = 0.0,
+    val current: Double? = null,
     val total: Double? = null,
     val extra: String = ""
 ) {
     /** "4/5 (126)", "13/13 (F)", "4/5" or "4" */
     fun progressText(): String {
-        val numbers = if (total != null) "${formatTrackerNumber(current)}/${formatTrackerNumber(total)}" else formatTrackerNumber(current)
-        return if (extra.isNotBlank()) "$numbers (${extra.trim()})" else numbers
+        val cur = current?.let { formatTrackerNumber(it) } ?: ""
+        val numbers = if (total != null) "$cur/${formatTrackerNumber(total)}" else cur
+        return if (extra.isNotBlank()) "$numbers (${extra.trim()})".trim() else numbers
     }
 
-    fun toPlainText() = "$name  ${progressText()}"
+    fun toPlainText(): String {
+        val progress = progressText()
+        return if (progress.isEmpty()) name else "$name  $progress"
+    }
 
-    fun withCurrentPlusOne() = copy(current = addOneTo(current))
+    fun withCurrentPlusOne() = copy(current = addOneTo(current ?: 0.0))
 
     fun withTotalPlusOne() = if (total == null) this else copy(total = addOneTo(total))
 

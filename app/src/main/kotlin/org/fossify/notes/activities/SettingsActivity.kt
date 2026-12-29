@@ -35,6 +35,7 @@ import org.fossify.commons.helpers.isTiramisuPlus
 import org.fossify.commons.models.RadioItem
 import org.fossify.notes.BuildConfig
 import org.fossify.notes.R
+import org.fossify.notes.models.parseTrackerNumber
 import org.fossify.notes.databinding.ActivitySettingsBinding
 import org.fossify.notes.dialogs.ExportNotesDialog
 import org.fossify.notes.dialogs.ManageAutoBackupsDialog
@@ -101,6 +102,7 @@ class SettingsActivity : SimpleActivity() {
         setupShowWordCount()
         setupEnableLineWrap()
         setupFontSize()
+        setupTrackerSpacing()
         setupGravity()
         setupCursorPlacement()
         setupIncognitoMode()
@@ -285,6 +287,24 @@ class SettingsActivity : SimpleActivity() {
     }
 
     private fun getFontSizePercentText(fontSizePercentage: Int): String = "$fontSizePercentage%"
+
+    private fun setupTrackerSpacing() {
+        binding.settingsTrackerSpacing.text = org.fossify.notes.models.formatTrackerNumber(config.trackerExtraSpacing.toDouble())
+        binding.settingsTrackerSpacingHolder.setOnClickListener {
+            org.fossify.notes.dialogs.EditTrackerValueDialog(
+                activity = this,
+                label = getString(R.string.tracker_extra_spacing_hint),
+                initial = org.fossify.notes.models.formatTrackerNumber(config.trackerExtraSpacing.toDouble()),
+                numeric = true,
+                allowEmpty = false
+            ) { text ->
+                text.parseTrackerNumber()?.let { value ->
+                    config.trackerExtraSpacing = value.coerceAtLeast(0.0).toFloat()
+                    binding.settingsTrackerSpacing.text = org.fossify.notes.models.formatTrackerNumber(config.trackerExtraSpacing.toDouble())
+                }
+            }
+        }
+    }
 
     private fun setupGravity() {
         binding.settingsGravity.text = getGravityText()
