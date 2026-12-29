@@ -24,7 +24,7 @@ class TrackerFragment : NoteFragment() {
 
     private var noteId = 0L
     private lateinit var binding: FragmentTrackerBinding
-    private val adapter = TrackerAdapter(onEdit = ::editItem, onAddOne = ::addOne)
+    private val adapter = TrackerAdapter(onEdit = ::editItem, onChange = ::replaceItem, onReordered = ::itemsReordered)
 
     var items = mutableListOf<TrackerItem>()
 
@@ -32,6 +32,7 @@ class TrackerFragment : NoteFragment() {
         binding = FragmentTrackerBinding.inflate(inflater, container, false)
         noteId = requireArguments().getLong(NOTE_ID, 0L)
         binding.trackerList.adapter = adapter
+        adapter.attachTo(binding.trackerList)
         setupFragmentColors()
         return binding.root
     }
@@ -143,11 +144,18 @@ class TrackerFragment : NoteFragment() {
         }
     }
 
-    private fun addOne(item: TrackerItem) {
-        val index = items.indexOfFirst { it.id == item.id }
-        if (index != -1) {
-            items[index] = items[index].copy(current = items[index].current + 1)
+    private fun replaceItem(old: TrackerItem, new: TrackerItem) {
+        val index = items.indexOfFirst { it.id == old.id }
+        if (index != -1 && items[index] != new) {
+            items[index] = new
             saveAndUpdate()
+        }
+    }
+
+    private fun itemsReordered(newOrder: List<TrackerItem>) {
+        if (newOrder.map { it.id } != items.map { it.id }) {
+            items = newOrder.toMutableList()
+            saveNote()
         }
     }
 

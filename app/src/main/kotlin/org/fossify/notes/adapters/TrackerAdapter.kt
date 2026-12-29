@@ -1,28 +1,68 @@
 package org.fossify.notes.adapters
 
+import android.annotation.SuppressLint
 import android.util.TypedValue
 import android.view.LayoutInflater
+import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import org.fossify.commons.extensions.applyColorFilter
+import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.notes.databinding.ItemTrackerBinding
 import org.fossify.notes.extensions.getPercentageFontSize
 import org.fossify.notes.models.TrackerItem
+import org.fossify.notes.models.formatTrackerNumber
+import java.util.Collections
 
+/**
+ * Rows of a Tracker note. Tapping the name edits the row; tapping a number (current, total, or a numeric extra)
+ * adds 1 to it; the + button adds 1 to the current number; the handle on the right reorders rows.
+ */
 class TrackerAdapter(
     private val onEdit: (TrackerItem) -> Unit,
-    private val onAddOne: (TrackerItem) -> Unit
+    private val onChange: (old: TrackerItem, new: TrackerItem) -> Unit,
+    private val onReordered: (List<TrackerItem>) -> Unit
 ) : RecyclerView.Adapter<TrackerAdapter.ViewHolder>() {
 
-    private var items = listOf<TrackerItem>()
+    private var items = mutableListOf<TrackerItem>()
+
+    private val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0) {
+        override fun onMove(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder): Boolean {
+            val from = viewHolder.bindingAdapterPosition
+            val to = target.bindingAdapterPosition
+            if (from == RecyclerView.NO_POSITION || to == RecyclerView.NO_POSITION) {
+                return false
+            }
+
+            Collections.swap(items, from, to)
+            notifyItemMoved(from, to)
+            return true
+        }
+
+        override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
+
+        override fun isLongPressDragEnabled() = false
+
+        override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+            super.clearView(recyclerView, viewHolder)
+            onReordered(items.toList())
+        }
+    })
 
     init {
         setHasStableIds(true)
     }
 
+    fun attachTo(recyclerView: RecyclerView) {
+        touchHelper.attachToRecyclerView(recyclerView)
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
     fun submit(newItems: List<TrackerItem>) {
-        items = newItems.toList()
+        items = newItems.toMutableList()
         notifyDataSetChanged()
     }
 
@@ -39,20 +79,47 @@ class TrackerAdapter(
     }
 
     inner class ViewHolder(private val binding: ItemTrackerBinding) : RecyclerView.ViewHolder(binding.root) {
+        @SuppressLint("ClickableViewAccessibility")
         fun bind(item: TrackerItem) {
             val context = binding.root.context
             val textColor = context.getProperTextColor()
             val size = context.getPercentageFontSize()
             binding.apply {
+                listOf(trackerName, trackerCurrent, trackerSlash, trackerTotal, trackerExtra).forEach {
+                    it.setTextColor(textColor)
+                    it.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+                }
+
                 trackerName.text = item.name
-                trackerName.setTextColor(textColor)
-                trackerName.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
-                trackerProgress.text = item.progressText()
-                trackerProgress.setTextColor(textColor)
-                trackerProgress.setTextSize(TypedValue.COMPLEX_UNIT_PX, size)
+                trackerName.setOnClickListener { onEdit(item) }
+
+                trackerCurrent.text = formatTrackerNumber(item.current)
+                trackerCurrent.setOnClickListener { onChange(item, item.withCurrentPlusOne()) }
+
+                trackerSlash.beVisibleIf(item.total != null)
+                trackerTotal.beVisibleIf(item.total != null)
+                trackerTotal.text = item.total?.let { formatTrackerNumber(it) } ?: ""
+                trackerTotal.setOnClickListener { onChange(item, item.withTotalPlusOne()) }
+
+                val hasExtra = item.extra.isNotBlank()
+                trackerExtra.visibility = if (hasExtra) View.VISIBLE else View.INVISIBLE
+                trackerExtra.text = if (hasExtra) "(${item.extra.trim()})" else ""
+                trackerExtra.setOnClickListener {
+                    if (item.extraAsNumber() != null) {
+                        onChange(item, item.withExtraPlusOne())
+                    }
+                }
+
                 trackerAddOne.applyColorFilter(textColor)
-                trackerAddOne.setOnClickListener { onAddOne(item) }
-                trackerHolder.setOnClickListener { onEdit(item) }
+                trackerAddOne.setOnClickListener { onChange(item, item.withCurrentPlusOne()) }
+
+                trackerDragHandle.applyColorFilter(textColor)
+                trackerDragHandle.setOnTouchListener { _, event ->
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        touchHelper.startDrag(this@ViewHolder)
+                    }
+                    false
+                }
             }
         }
     }

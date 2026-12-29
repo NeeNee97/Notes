@@ -22,7 +22,22 @@ data class TrackerItem(
     }
 
     fun toPlainText() = "$name  ${progressText()}"
+
+    fun withCurrentPlusOne() = copy(current = addOneTo(current))
+
+    fun withTotalPlusOne() = if (total == null) this else copy(total = addOneTo(total))
+
+    /** The extra only counts as a number when the whole text is one; "F" or "126a" stay untouched. */
+    fun extraAsNumber(): Double? = extra.parseTrackerNumber()
+
+    fun withExtraPlusOne(): TrackerItem {
+        val number = extraAsNumber() ?: return this
+        return copy(extra = formatTrackerNumber(addOneTo(number)))
+    }
 }
+
+/** +1 without floating-point dust (4.1 + 1 is 5.1, not 5.0999999). */
+fun addOneTo(value: Double): Double = BigDecimal.valueOf(value).add(BigDecimal.ONE).toDouble()
 
 fun formatTrackerNumber(value: Double): String {
     if (value.isNaN() || value.isInfinite()) {
