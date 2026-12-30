@@ -27,6 +27,9 @@ data class TrackerItem(
         return if (progress.isEmpty()) name else "$name  $progress"
     }
 
+    /** Finished like a ticked checklist entry: there is a total and the current number reached it. */
+    fun isFinished() = total != null && current != null && current >= total
+
     fun withCurrentPlusOne() = copy(current = addOneTo(current ?: 0.0))
 
     fun withTotalPlusOne() = if (total == null) this else copy(total = addOneTo(total))

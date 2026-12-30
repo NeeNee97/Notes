@@ -132,8 +132,10 @@ class TrackerFragment : NoteFragment() {
 
     private fun showNewItemDialog() {
         EditTrackerItemDialog(requireActivity(), null) { name, current, total, extra ->
+            val before = snapshot()
             items.add(TrackerItem(nextId(), name, current, total, extra))
             saveAndUpdate()
+            offerUndo(before)
         }
     }
 
@@ -165,6 +167,12 @@ class TrackerFragment : NoteFragment() {
     }
 
     private fun itemsReordered(newOrder: List<TrackerItem>) {
+        if (newOrder.size != items.size || newOrder.map { it.id }.toSet() != items.map { it.id }.toSet()) {
+            // should never happen; never lose a row because of a bad drag, show the saved list again
+            updateList()
+            return
+        }
+
         if (newOrder.map { it.id } != items.map { it.id }) {
             val before = snapshot()
             items = newOrder.toMutableList()

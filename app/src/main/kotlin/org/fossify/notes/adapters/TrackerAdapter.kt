@@ -1,6 +1,7 @@
 package org.fossify.notes.adapters
 
 import android.annotation.SuppressLint
+import android.graphics.Paint
 import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.MotionEvent
@@ -11,12 +12,13 @@ import androidx.recyclerview.widget.RecyclerView
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getProperTextColor
+import org.fossify.commons.extensions.removeBit
+import org.fossify.notes.helpers.DONE_CHECKLIST_ITEM_ALPHA
 import org.fossify.notes.databinding.ItemTrackerBinding
 import org.fossify.notes.extensions.config
 import org.fossify.notes.extensions.getPercentageFontSize
 import org.fossify.notes.models.TrackerItem
 import org.fossify.notes.models.formatTrackerNumber
-import java.util.Collections
 
 enum class TrackerColumn { CURRENT, TOTAL, EXTRA }
 
@@ -41,7 +43,9 @@ class TrackerAdapter(
                 return false
             }
 
-            Collections.swap(items, from, to)
+            // A fast drag can jump over several rows at once, so this has to be a real move.
+            // (A swap would send the row sitting at the target position to the far end of the jump.)
+            items.add(to, items.removeAt(from))
             notifyItemMoved(from, to)
             return true
         }
@@ -120,6 +124,13 @@ class TrackerAdapter(
                 }
 
                 trackerExtra.setOnLongClickListener { onLongPress(item, TrackerColumn.EXTRA); true }
+
+                // like the checklist: finished rows (current >= total) are dimmed and crossed out
+                val done = item.isFinished()
+                listOf(trackerName, trackerCurrent, trackerSlash, trackerTotal, trackerExtra).forEach {
+                    it.paintFlags = if (done) it.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG else it.paintFlags.removeBit(Paint.STRIKE_THRU_TEXT_FLAG)
+                    it.alpha = if (done) DONE_CHECKLIST_ITEM_ALPHA else 1f
+                }
 
                 trackerAddOne.applyColorFilter(textColor)
                 trackerAddOne.setOnClickListener { onChange(item, item.withCurrentPlusOne()) }
